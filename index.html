@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de avance — Proyecto Integrador IV</title>
+<style>
+  :root{
+    --bg:#f7f6f3; --bg-card:#ffffff; --ink:#1c2230; --ink-dim:#5b6472;
+    --line:#dfe1e6; --accent:#1f3864; --accent-ink:#ffffff;
+    --ok:#1d7a4c; --ok-bg:#e4f5ec;
+    --font-display:'Source Serif 4', Georgia, serif; --font-body:'Inter', -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#15181f; --bg-card:#1d212b; --ink:#e7e9ee; --ink-dim:#9aa3b2;
+      --line:#2b303b; --accent:#7ea2d8; --accent-ink:#0d1220;
+      --ok:#6fcf9b; --ok-bg:#163226;
+      color-scheme: dark;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.45;}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  .masthead{padding:28px 20px 18px;max-width:720px;margin:0 auto;}
+  .masthead h1{font-family:var(--font-display);font-size:1.6rem;margin:0 0 4px;}
+  .masthead .sub{color:var(--ink-dim);font-size:0.92rem;}
+  .deadline{
+    margin-top:16px;background:var(--accent);color:var(--accent-ink);border-radius:12px;
+    padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;font-size:0.92rem;
+  }
+  .deadline b{font-size:1rem;}
+  .deadline .sep{opacity:0.55;}
+
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px 40px;}
+  .form-card{background:var(--bg-card);border:1px solid var(--line);border-radius:14px;padding:22px;}
+  .form-row{margin-bottom:18px;}
+  .form-row label{display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;}
+  .form-row .hint{font-size:0.78rem;font-weight:400;color:var(--ink-dim);margin-top:2px;}
+  select, textarea, input[type=text]{
+    width:100%;font-family:var(--font-body);font-size:0.94rem;color:var(--ink);background:var(--bg);
+    border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical;
+  }
+  textarea{min-height:72px;}
+  .insumo-list{display:flex;flex-direction:column;gap:8px;}
+  .insumo-item{
+    display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;cursor:pointer;background:var(--bg);
+  }
+  .insumo-item input{margin-top:3px;width:16px;height:16px;flex:none;accent-color:var(--accent);}
+  .insumo-item .txt{font-size:0.88rem;}
+  .insumo-item .rda{font-size:0.72rem;color:var(--ink-dim);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:2px;}
+  .insumo-item.checked{border-color:var(--ok);background:var(--ok-bg);}
+  .choice-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .choice-btn{
+    flex:1;min-width:110px;text-align:center;padding:10px;border-radius:8px;border:1px solid var(--line);
+    background:var(--bg);font-size:0.88rem;font-weight:600;cursor:pointer;color:var(--ink);
+  }
+  .choice-btn[aria-pressed="true"].ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);}
+  .choice-btn[aria-pressed="true"].warn{background:#fdf1dc;border-color:#9a6300;color:#9a6300;}
+  .choice-btn[aria-pressed="true"].bad{background:#fbe8e7;border-color:#b3261e;color:#b3261e;}
+  .submit-btn{
+    background:var(--accent);color:var(--accent-ink);border:none;border-radius:8px;padding:12px 24px;
+    font-size:0.94rem;font-weight:600;cursor:pointer;width:100%;
+  }
+  .submit-btn:disabled{opacity:0.5;cursor:default;}
+  .status-msg{font-size:0.85rem;margin-top:12px;text-align:center;}
+  .status-msg.ok{color:var(--ok);} .status-msg.bad{color:#b3261e;}
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <h1>Registro de avance del Proyecto Integrador</h1>
+  <div class="sub">Núcleo de Cuarto Ciclo — Preincubación · Modelos de Negocio · Gestión de Operaciones · Emprendimientos Alternativos, Culturales y Familiares</div>
+  <div class="deadline">
+    <span><b>Examen final / cierre:</b> semana del 5 al 6 de enero de 2027</span>
+    <span class="sep">·</span>
+    <span>Receso de estudiantes y docentes: 23 dic. – 3 ene.</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <form id="reportForm" class="form-card">
+    <div class="form-row">
+      <label for="materiaSel">Materia</label>
+      <select id="materiaSel" name="materia"></select>
+    </div>
+    <div class="form-row">
+      <label for="docenteInput">Su nombre</label>
+      <input type="text" id="docenteInput" name="docente" placeholder="Nombre del/la docente" required>
+    </div>
+    <div class="form-row">
+      <label id="insumoLabel">¿Tiene algún insumo de su materia ya listo?</label>
+      <div class="insumo-list" id="insumoList"><!-- JS --></div>
+    </div>
+    <div class="form-row">
+      <label for="pctInput">% de avance aproximado</label>
+      <input type="text" inputmode="numeric" id="pctInput" name="avance_pct" placeholder="0–100">
+    </div>
+    <div class="form-row">
+      <label>¿Se cumplió con lo planificado hasta la fecha?</label>
+      <div class="choice-row" id="cumplRow">
+        <button type="button" class="choice-btn ok" data-v="Sí">Sí</button>
+        <button type="button" class="choice-btn warn" data-v="Parcialmente">Parcialmente</button>
+        <button type="button" class="choice-btn bad" data-v="No">No</button>
+      </div>
+      <input type="hidden" id="cumplHidden" name="cumplimiento">
+    </div>
+    <div class="form-row">
+      <label for="respInput">¿Cómo han respondido los estudiantes?</label>
+      <textarea id="respInput" name="respuesta_estudiantes" placeholder="Ej.: buena participación, un equipo con dificultad para reunirse…"></textarea>
+    </div>
+    <div class="form-row">
+      <label for="obsInput">Observación (opcional)</label>
+      <textarea id="obsInput" name="observaciones" placeholder="Cualquier comentario o dificultad que quiera compartir"></textarea>
+    </div>
+    <input type="hidden" id="insumosHidden" name="insumos_completados">
+    <button type="submit" class="submit-btn" id="submitBtn">Enviar reporte</button>
+    <div class="status-msg" id="statusMsg"></div>
+  </form>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ======================================================================
+  // CONFIGURACIÓN: pega aquí tu endpoint de Formspree (https://formspree.io/f/XXXXXXX)
+  // ======================================================================
+  var FORMSPREE_ENDPOINT = "https://formspree.io/f/TU_ID_AQUI";
+
+  // Materias líder/co-líder: aquí marcar insumos SÍ es obligatorio.
+  // Materias de soporte (Gestión de Operaciones, Emprendimientos Alternativos): sigue opcional.
+  var INSUMOS_OBLIGATORIOS = ["preincubacion", "modelos"];
+
+  // Insumos tomados tal cual de la Matriz RdA del núcleo de Cuarto Ciclo
+  // (columna "Evidencia / producto"), solo de referencia — marcar es opcional.
+  var MATERIAS = [
+    {id:"preincubacion", nombre:"Preincubación (Líder)", insumos:[
+      {id:"pi1", rda:"RdA1 · sem. 1-4", texto:"Ficha de diagnóstico inicial + mapa de supuestos críticos + plan de validación + MVP/prototipo preliminar"},
+      {id:"pi2", rda:"RdA2 · sem. 5-9", texto:"Reporte de validación de problema/cliente/mercado + evidencia de usuarios + decisión de continuar, ajustar o pivotar"},
+      {id:"pi3", rda:"RdA3 · sem. 10-11", texto:"Síntesis de estructura operativa: procesos, recursos, capacidades, restricciones e indicadores clave"},
+      {id:"pi4", rda:"RdA4 · sem. 12-13", texto:"Estimación económico-financiera preliminar con conclusión de sostenibilidad inicial"},
+      {id:"pi5", rda:"Cierre · sem. 14-16", texto:"Expediente de cierre de Preincubación + evaluación de madurez + hoja de ruta"}
+    ]},
+    {id:"modelos", nombre:"Modelos de Negocio (Co-líder)", insumos:[
+      {id:"mn1", rda:"RdA1 · sem. 1-6", texto:"Business Model Canvas inicial contrastado (HITO 1) + supuestos críticos priorizados"},
+      {id:"mn2", rda:"RdA2 · sem. 7-10", texto:"Reporte de experimentos: hipótesis, método, evidencia, resultado y decisión"},
+      {id:"mn3", rda:"RdA3 · sem. 11-13", texto:"Canvas ajustado con evidencia + estructura económica preliminar + indicadores aplicables"}
+    ]},
+    {id:"operaciones", nombre:"Gestión de Operaciones (Soporte operativo del núcleo)", insumos:[
+      {id:"go1", rda:"RdA1 · sem. 1-3", texto:"Evidencia operativa del RdA1 integrada al expediente final"},
+      {id:"go2", rda:"RdA2 · sem. 4-7", texto:"Evidencia operativa del RdA2 (mapeo de procesos) integrada al expediente final"},
+      {id:"go3", rda:"RdA3 · sem. 8-11", texto:"Evidencia operativa del RdA3 (capacidad, recursos, distribución) integrada al expediente final"},
+      {id:"go4", rda:"RdA4 · sem. 12-14", texto:"Evidencia operativa del RdA4 (indicadores y mejora continua) integrada al expediente final"}
+    ]},
+    {id:"alternativos", nombre:"Emprendimientos Alternativos, Culturales y Familiares (Soporte de contexto del núcleo)", insumos:[
+      {id:"ea1", rda:"RdA1 · sem. 1-3", texto:"Análisis contextual y recomendaciones de adaptación (particularidades del emprendimiento)"},
+      {id:"ea2", rda:"RdA2 · sem. 4-8", texto:"Análisis contextual y recomendaciones de adaptación (oportunidades, restricciones, modelos de gestión)"},
+      {id:"ea3", rda:"RdA3 · sem. 9-11", texto:"Análisis contextual y recomendaciones de adaptación (gobernanza, sucesión, continuidad)"},
+      {id:"ea4", rda:"RdA4 · sem. 12-13", texto:"Análisis contextual y recomendaciones de adaptación (propuesta de valor territorial/patrimonial)"}
+    ]}
+  ];
+
+  var sel = document.getElementById("materiaSel");
+  MATERIAS.forEach(function(m){
+    var o = document.createElement("option");
+    o.value = m.nombre; o.textContent = m.nombre;
+    sel.appendChild(o);
+  });
+
+  function materiaByName(name){ return MATERIAS.find(function(m){ return m.nombre === name; }); }
+
+  function isObligatoria(m){ return INSUMOS_OBLIGATORIOS.indexOf(m.id) !== -1; }
+
+  function renderInsumoList(){
+    var m = materiaByName(sel.value);
+    var box = document.getElementById("insumoList");
+    box.innerHTML = m.insumos.map(function(i){
+      return '<label class="insumo-item" data-id="'+i.id+'">' +
+        '<input type="checkbox" data-id="'+i.id+'" data-texto="'+i.texto.replace(/"/g,'&quot;')+'">' +
+        '<span><div class="rda">'+i.rda+'</div><div class="txt">'+i.texto+'</div></span>' +
+      '</label>';
+    }).join("");
+
+    var label = document.getElementById("insumoLabel");
+    if(isObligatoria(m)){
+      label.innerHTML = '¿Qué insumo de su materia ya tiene listo? <span class="hint">(marque al menos uno)</span>';
+    } else {
+      label.innerHTML = '¿Tiene algún insumo de su materia ya listo? <span class="hint">(opcional — marque solo si aplica)</span>';
+    }
+  }
+  sel.addEventListener("change", renderInsumoList);
+  renderInsumoList();
+
+  document.getElementById("insumoList").addEventListener("change", function(ev){
+    var cb = ev.target.closest('input[type=checkbox]');
+    if(!cb) return;
+    cb.closest(".insumo-item").classList.toggle("checked", cb.checked);
+  });
+
+  var cumplValue = "";
+  document.getElementById("cumplRow").addEventListener("click", function(ev){
+    var btn = ev.target.closest(".choice-btn");
+    if(!btn) return;
+    document.querySelectorAll("#cumplRow .choice-btn").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+    btn.setAttribute("aria-pressed","true");
+    cumplValue = btn.getAttribute("data-v");
+    document.getElementById("cumplHidden").value = cumplValue;
+  });
+
+  document.getElementById("reportForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var msg = document.getElementById("statusMsg");
+    var btn = document.getElementById("submitBtn");
+
+    if(FORMSPREE_ENDPOINT.indexOf("TU_ID_AQUI") !== -1){
+      msg.textContent = "Falta configurar el destino del formulario (ver nota al pie de la página).";
+      msg.className = "status-msg bad";
+      return;
+    }
+
+    var m = materiaByName(sel.value);
+    var checked = Array.prototype.slice.call(document.querySelectorAll('#insumoList input:checked'));
+
+    if(isObligatoria(m) && checked.length === 0){
+      msg.textContent = "Para " + m.nombre + " debe marcar al menos un insumo.";
+      msg.className = "status-msg bad";
+      return;
+    }
+    if(!cumplValue){
+      msg.textContent = "Indica si se cumplió con lo planificado.";
+      msg.className = "status-msg bad";
+      return;
+    }
+
+    var insumosTexto = checked.map(function(cb){ return cb.getAttribute("data-texto"); }).join("; ") || "Ninguno marcado";
+    document.getElementById("insumosHidden").value = insumosTexto;
+
+    var form = ev.target;
+    var data = new FormData(form);
+
+    btn.disabled = true;
+    msg.textContent = "Enviando…";
+    msg.className = "status-msg";
+
+    fetch(FORMSPREE_ENDPOINT, {
+      method: "POST",
+      body: data,
+      headers: { "Accept": "application/json" }
+    }).then(function(resp){
+      if(resp.ok){
+        msg.textContent = "Reporte enviado. ¡Gracias!";
+        msg.className = "status-msg ok";
+        form.reset();
+        document.querySelectorAll("#cumplRow .choice-btn").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+        cumplValue = "";
+        renderInsumoList();
+      } else {
+        msg.textContent = "No se pudo enviar. Inténtalo de nuevo.";
+        msg.className = "status-msg bad";
+      }
+      btn.disabled = false;
+    }).catch(function(){
+      msg.textContent = "No se pudo enviar (revisa tu conexión).";
+      msg.className = "status-msg bad";
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>
